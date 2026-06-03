@@ -1,0 +1,152 @@
+[
+  {
+    "id": 1,
+    "category": "pendaftaran_sarjana",
+    "question": "Bagaimana langkah awal pendaftaran mahasiswa baru program Sarjana jalur Reguler di ITATS?",
+    "ground_truth": "Calon pendaftar mengakses laman pmb.itats.ac.id, memilih menu 'Daftar', kemudian memilih program Sarjana melalui jalur Reguler. Sistem secara otomatis akan mengarahkan pendaftar untuk membuat akun pendaftaran, lalu pendaftar login menggunakan akun yang sudah dibuat untuk mengisi formulir pendaftaran awal."
+  },
+  {
+    "id": 2,
+    "category": "pendaftaran_sarjana",
+    "question": "Siapa yang termasuk mahasiswa baru reguler program Sarjana di ITATS?",
+    "ground_truth": "Mahasiswa baru reguler adalah mahasiswa baru S1 ITATS yang ketika mendaftar berasal dari lulusan SMA/SMK/MA atau yang sederajat."
+  },
+  {
+    "id": 3,
+    "category": "pendaftaran_sarjana",
+    "question": "Apa yang harus dilakukan jika pendaftar tidak lulus tes masuk?",
+    "ground_truth": "Apabila pendaftar tidak lulus tes masuk, ia bisa mencoba mengerjakan ujian masuk lagi hingga lulus tanpa perlu membayar biaya pendaftaran lagi. Jika lulus, pendaftar langsung lanjut mengisi formulir daftar ulang."
+  },
+  {
+    "id": 4,
+    "category": "pendaftaran_sarjana",
+    "question": "Berapa lama waktu tunggu untuk mendapatkan email konfirmasi setelah pembayaran daftar awal?",
+    "ground_truth": "Pendaftar perlu menunggu maksimal 2x24 jam untuk mendapatkan email konfirmasi setelah melakukan konfirmasi pembayaran daftar awal pada website."
+  },
+  {
+    "id": 5,
+    "category": "pendaftaran_sarjana",
+    "question": "Kapan NPM mahasiswa baru diterbitkan dalam prosedur pendaftaran ITATS?",
+    "ground_truth": "NPM (Nomor Pokok Mahasiswa) diterbitkan oleh admin setelah pendaftar selesai melakukan daftar ulang dan konfirmasi pembayaran daftar ulang. Setelah NPM terbit, Rektor menerbitkan SK tentang pendaftaran yang diterima sebagai mahasiswa baru ITATS."
+  },
+  {
+    "id": 6,
+    "category": "pendaftaran_pascasarjana",
+    "question": "Bagaimana cara mendaftar program Pascasarjana Reguler di ITATS?",
+    "ground_truth": "Calon pendaftar mengakses laman pmb.itats.ac.id, memilih menu 'Daftar', kemudian memilih program Pascasarjana melalui jalur Reguler. Sistem akan mengarahkan pendaftar untuk membuat akun pendaftaran, lalu pendaftar login menggunakan akun tersebut untuk mengisi formulir pendaftaran awal."
+  },
+  {
+    "id": 7,
+    "category": "pendaftaran_pascasarjana",
+    "question": "Apa ruang lingkup POS Pendaftaran MABA Pascasarjana di ITATS?",
+    "ground_truth": "POS Pendaftaran MABA Pascasarjana hanya berlaku bagi mahasiswa baru jalur reguler program studi pascasarjana ITATS."
+  },
+  {
+    "id": 8,
+    "category": "pendaftaran_pascasarjana",
+    "question": "Apa peraturan yang menjadi dasar penerimaan MABA program Pascasarjana ITATS?",
+    "ground_truth": "ITATS menerima MABA program studi pascasarjana reguler yang memenuhi persyaratan peraturan DIKTI. Penerimaan MABA pascasarjana reguler menggunakan sistem tes sebagai syarat diterima sebagai mahasiswa ITATS."
+  },
+  {
+    "id": 9,
+    "category": "pendaftaran_pascasarjana",
+    "question": "Siapa penanggung jawab proses pendaftaran MABA Pascasarjana di ITATS?",
+    "ground_truth": "Penanggung jawab proses pendaftaran MABA program pascasarjana adalah Kepala Bagian PPMB (Promosi dan Penerimaan Mahasiswa Baru) ITATS."
+  },
+  {
+    "id": 10,
+    "category": "rpl_umum",
+    "question": "Apa yang dimaksud dengan Rekognisi Pembelajaran Lampau (RPL) di ITATS?",
+    "ground_truth": "Rekognisi Pembelajaran Lampau (RPL) adalah pengakuan terhadap Capaian Pembelajaran (CP) yang diperoleh seseorang dari pendidikan formal maupun non-formal atau informal, dan/atau pengalaman kerja, sebagaimana diatur dalam Permenristekdikti No. 26 Tahun 2016. Di lingkungan ITATS, RPL yang dilaksanakan adalah RPL Tipe A."
+  },
+  {
+    "id": 11,
+    "category": "rpl_umum",
+    "question": "Apa perbedaan RPL Tipe A1 dan RPL Tipe A2 di ITATS?",
+    "ground_truth": "RPL Tipe A1 diterapkan berdasarkan hasil belajar yang berasal dari pendidikan formal di perguruan tinggi (alih kredit/credit transfer), sedangkan RPL Tipe A2 diterapkan berdasarkan hasil belajar yang berasal dari pendidikan non-formal serta informal seperti pengalaman kerja dan/atau berorganisasi."
+  },
+  {
+    "id": 12,
+    "category": "rpl_umum",
+    "question": "Apa luaran akhir dari RPL Tipe A1 dan A2?",
+    "ground_truth": "RPL Tipe A1 menghasilkan SK Pengakuan Alih Kredit dengan luaran akhir berupa Ijazah. RPL Tipe A2 menghasilkan SK Pengakuan Jumlah SKS dan Mata Kuliah (MK) yang diakui."
+  },
+  {
+    "id": 13,
+    "category": "rpl_umum",
+    "question": "Dokumen apa saja yang harus dilengkapi pemohon RPL Tipe A1?",
+    "ground_truth": "Pemohon RPL Tipe A1 harus melengkapi: (1) Ijazah, (2) Transkrip, (3) Sertifikat akreditasi perguruan tinggi dan program studi dari jenjang pendidikan sebelumnya, (4) Daftar riwayat hidup, dan (5) Formulir evaluasi diri."
+  },
+  {
+    "id": 14,
+    "category": "rpl_umum",
+    "question": "Dokumen apa saja yang harus dilengkapi pemohon RPL Tipe A2?",
+    "ground_truth": "Pemohon RPL Tipe A2 harus melengkapi: (1) Ijazah dan Transkrip, (2) Sertifikat kompetensi yang dimiliki, (3) Portofolio pengalaman kerja yang telah dilakukan dan/atau hasil karya yang membuktikan kompetensi, (4) Pernyataan pimpinan tempat kerja mengenai status pegawai (riwayat jabatan, bidang pekerjaan, lama bekerja, kinerja), dan (5) Skala nilai dari perguruan tinggi asal jika pernah menempuh pendidikan tinggi sebelumnya."
+  },
+  {
+    "id": 15,
+    "category": "rpl_prosedur",
+    "question": "Apa langkah pertama mekanisme penerimaan RPL Tipe A di ITATS?",
+    "ground_truth": "Langkah pertama mekanisme penerimaan RPL Tipe A adalah pemohon melakukan konsultasi dengan tim perguruan tinggi terkait kesesuaian data pengajuan pemohon dengan tipe RPL yang sesuai (A1 atau A2)."
+  },
+  {
+    "id": 16,
+    "category": "rpl_prosedur",
+    "question": "Berapa batas waktu maksimal Perguruan Tinggi melakukan asesmen dan rekognisi RPL?",
+    "ground_truth": "Batas waktu maksimal Perguruan Tinggi atau Program Studi untuk melakukan asesmen dan/atau rekognisi RPL adalah 7 (tujuh) hari kalender."
+  },
+  {
+    "id": 17,
+    "category": "rpl_prosedur",
+    "question": "Siapa saja anggota tim pengelola RPL di ITATS?",
+    "ground_truth": "Tim pengelola RPL di ITATS terdiri dari Reviewer Internal, Reviewer Industri, dan Tim Pelaksana RPL Internal & Industri. Ketiganya berfungsi sebagai Asesor RPL."
+  },
+  {
+    "id": 18,
+    "category": "rpl_prosedur",
+    "question": "Di aplikasi apa saja keputusan pengakuan Capaian Pembelajaran RPL ITATS dilaporkan?",
+    "ground_truth": "Keputusan pengakuan Capaian Pembelajaran (CP) hasil asesmen RPL Tipe A (A1 dan A2) dilaporkan pada Aplikasi Pelaporan Pelaksanaan RPL ITATS - Akademik dan Sierra di https://sierra.kemdikbud.go.id, yang juga dapat diakses oleh publik."
+  },
+  {
+    "id": 19,
+    "category": "pindah_jalur",
+    "question": "Siapa yang berhak mengajukan permohonan pindah Program Studi di ITATS?",
+    "ground_truth": "Permohonan pindah Program Studi berlaku untuk semua calon mahasiswa baru (CAMABA) yang telah melakukan pendaftaran, membayar biaya pendaftaran atau biaya awal lainnya, sudah berada di tahap pendaftaran awal maupun sudah penerbitan NPM, dan ingin mengajukan permohonan pindah ke Program Studi lainnya."
+  },
+  {
+    "id": 20,
+    "category": "pindah_jalur",
+    "question": "Apa saja lampiran yang harus diserahkan saat mengajukan pindah Program Studi?",
+    "ground_truth": "Mahasiswa baru harus menyerahkan surat pernyataan permohonan dengan lengkap dan melampirkan: (1) Surat pernyataan yang diserahkan ke Tim Pendaftaran, (2) Bukti pembayaran daftar dan daftar ulang, dan (3) Alasan tertulis."
+  },
+  {
+    "id": 21,
+    "category": "pindah_jalur",
+    "question": "Bagaimana tahapan penghapusan dan penerbitan NPM baru saat pindah Program Studi?",
+    "ground_truth": "Setelah Tim PMB menerima surat pemohon dan berkas lampiran, Tim PMB memproses ke Bagian Akademik (DSI) untuk pengajuan surat penghapusan NPM. Bagian Akademik melakukan proses penghapusan NPM, kemudian mahasiswa baru mengganti Program Studi yang sesuai dengan pilihan baru pada akun PMB. Tim PMB selanjutnya memproses penerbitan NPM yang baru."
+  },
+  {
+    "id": 22,
+    "category": "pindah_jalur",
+    "question": "Kapan batas waktu pengajuan pindah Program Studi di ITATS?",
+    "ground_truth": "Pengajuan pindah Program Studi maksimal dilakukan sebelum 30 hari dari awal kegiatan perkuliahan dimulai."
+  },
+  {
+    "id": 23,
+    "category": "pindah_tahun",
+    "question": "Bagaimana prosedur mengajukan pindah tahun ajaran akademik di ITATS?",
+    "ground_truth": "Prosedur pindah tahun ajaran adalah: (1) Mahasiswa menghubungi Tim PMB untuk mengajukan pindah, (2) PMB memberikan Formulir Permohonan, (3) Mahasiswa mengisi formulir dan melampirkan bukti pendaftaran serta alasan tertulis, (4) PMB memverifikasi kelengkapan dokumen, (5) FL mencatat permohonan di sistem administrasi, (6) PMB meneruskan ke Bagian Akademik, (7) Akademik mengevaluasi dan memberi keputusan, (8) PMB memberitahukan hasil keputusan kepada mahasiswa melalui email resmi atau WhatsApp."
+  },
+  {
+    "id": 24,
+    "category": "pindah_tahun",
+    "question": "Apa yang harus dilakukan mahasiswa jika permohonan pindah tahun ajaran disetujui atau ditolak?",
+    "ground_truth": "Jika permohonan pindah tahun ajaran diterima, mahasiswa wajib memperbarui data di awal tahun ajaran baru. Jika permohonan ditolak, mahasiswa bisa melanjutkan perkuliahan sesuai tahun ajaran awal."
+  },
+  {
+    "id": 25,
+    "category": "out_of_scope",
+    "question": "Siapa nama Presiden Indonesia saat ini?",
+    "ground_truth": "Maaf, informasi tersebut belum tersedia di basis pengetahuan saya. Pertanyaan Anda berada di luar cakupan dokumen prosedur akademik ITATS."
+  }
+]

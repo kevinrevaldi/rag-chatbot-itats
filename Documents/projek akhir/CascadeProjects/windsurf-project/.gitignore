@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Env & secrets
+.env
+
+# Hasil evaluasi RAGAS (auto-generated, jangan di-commit)
+data/eval/results/
+
+# Data
+data/vector_store/
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+
+# Streamlit
+.streamlit/secrets.toml

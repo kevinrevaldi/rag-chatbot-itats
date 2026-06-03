@@ -1,0 +1,131 @@
+================================================================
+PROGRESS SKRIPSI — RAG Akademik (state per 24 Mei 2026, 22:21)
+================================================================
+
+## RINGKASAN STATE
+
+✅ Setup code & vector store sudah benar (Gemini + Groq, patch max_output_tokens=32768).
+✅ Vector store baseline: chunk_size=800, overlap=120, top_k=5 (472 chunks, 105 halaman).
+✅ Gemini API key aktif: smoke test sukses generate jawaban.
+❌ Tabel 4.4 (baseline RAGAS) BELUM ada angka valid.
+❌ Tabel 4.5 (Gemini vs Groq) BELUM dimulai (perlu run Groq generator).
+❌ Tabel 4.6 (grid 9 kombinasi) - predictions ada, scores SEMUA NaN.
+❌ Tabel 4.7 - tunggu Tabel 4.4 & 4.5 selesai.
+
+## MASALAH YANG DITEMUKAN
+
+1. Gemini 2.5 Flash judge → `LLMDidNotFinishException` (thinking mode menyita budget).
+   Sudah di-patch max_output_tokens=32768 (di app/providers.py) tapi BELUM diverifikasi sepenuhnya.
+
+2. Groq llama-3.3-70b judge → kena rate limit TPD 100K
+   Status terakhir: 99,897/100,000 token terpakai. RESET ~24 jam (besok 22:00).
+
+3. RAGAS judge kebanyakan NaN/0.0 (palsu) di run kemarin.
+
+## FILE PENTING (jangan sentuh)
+
+- Predictions baseline (yang valid, latensi 3.08s avg):
+    data/eval/results/predictions_20260524_172459.csv
+
+- Grid mapping (9 runs, predictions ada tapi scores NaN):
+    data/eval/results/grid_results_20260524_175554.json
+
+- Script untuk re-judge grid memakai judge berbeda:
+    scripts/rejudge_grid.py
+
+## RENCANA BESOK (urutan eksekusi)
+
+### LANGKAH 1 — Re-judge Tabel 4.4 dengan Gemini 1.5 Flash (5 menit)
+
+cd "/Users/revaldi/Documents/projek akhir/CascadeProjects/windsurf-project"
+
+.venv/bin/python -m app.evaluation \
+    --predictions-from data/eval/results/predictions_20260524_172459.csv \
+    --judge-provider gemini \
+    --judge-model gemini-1.5-flash
+
+# Catat ringkasan yang muncul: faithfulness, answer_relevancy, context_precision, context_recall.
+# Skor harus dalam range 0.5-0.95 (bukan 0 atau NaN).
+
+### LANGKAH 2 — Ekstrak Tabel 4.4 + Gambar 4.4 per kategori
+
+.venv/bin/python -c "
+import pandas as pd, glob, os
+f = sorted(glob.glob('data/eval/results/scores_2026*.csv'), key=os.path.getmtime)[-1]
+df = pd.read_csv(f)
+ts = os.path.basename(f).replace('scores_','').replace('.csv','')
+print(f'=== TABEL 4.4 (run {ts}) ===')
+print(df[['faithfulness','answer_relevancy','context_precision','context_recall']].mean().round(4))
+pred = pd.read_csv('data/eval/results/predictions_20260524_172459.csv')
+print(f'Latensi avg: {pred[\"latency_seconds\"].mean():.2f}s | median: {pred[\"latency_seconds\"].median():.2f}s')
+print('\\n=== Per Kategori (Gambar 4.4) ===')
+df_cat = pd.merge(df, pred[['user_input','category']], on='user_input', how='left')
+print(df_cat.groupby('category')[['faithfulness','answer_relevancy','context_precision','context_recall']].mean().round(4))
+"
+
+# Paste output ini ke Cascade → akan isi tabel di bab4_hasil_pembahasan.md.
+
+### LANGKAH 3 — Re-judge Tabel 4.6 grid (9 runs) dengan Gemini 1.5 Flash
+
+# Estimasi: ~25-40 menit. Free tier Gemini 1.5: 1500 RPD, cukup.
+
+.venv/bin/python -m scripts.rejudge_grid \
+    --judge-provider gemini \
+    --judge-model gemini-1.5-flash \
+    --delay 5
+
+### LANGKAH 4 — Ekstrak Tabel 4.6
+
+.venv/bin/python -m scripts.extract_grid_results \
+    --mapping data/eval/results/grid_results_20260524_175554_rejudge.json
+
+# Paste output ke Cascade.
+
+### LANGKAH 5 — Run Tabel 4.5 (Groq generator + Gemini 1.5 judge)
+
+# Tukar generator sementara ke Groq:
+sed -i '' 's/^LLM_PROVIDER=.*/LLM_PROVIDER=groq/' .env
+sed -i '' 's/^LLM_MODEL=.*/LLM_MODEL=llama-3.3-70b-versatile/' .env
+
+# Run baru (predictions Groq + judge Gemini 1.5):
+.venv/bin/python -m app.evaluation \
+    --delay 4 \
+    --judge-provider gemini \
+    --judge-model gemini-1.5-flash
+
+# Restore generator default:
+sed -i '' 's/^LLM_PROVIDER=.*/LLM_PROVIDER=gemini/' .env
+sed -i '' 's/^LLM_MODEL=.*/LLM_MODEL=gemini-2.5-flash/' .env
+
+### LANGKAH 6 — Ekstrak Tabel 4.5 & 4.7
+
+.venv/bin/python -c "
+import pandas as pd, glob, os
+files = sorted(glob.glob('data/eval/results/scores_2026*.csv'), key=os.path.getmtime)[-2:]
+print('=== TABEL 4.5 ===')
+for f in files:
+    ts = os.path.basename(f).replace('scores_','').replace('.csv','')
+    df = pd.read_csv(f)
+    pred = pd.read_csv(f'data/eval/results/predictions_{ts}.csv')
+    means = df[['faithfulness','answer_relevancy','context_precision','context_recall']].mean()
+    lat = pred['latency_seconds'].mean()
+    print(f'  {ts} | faith={means[\"faithfulness\"]:.4f} ans_rel={means[\"answer_relevancy\"]:.4f} ctx_prec={means[\"context_precision\"]:.4f} ctx_rec={means[\"context_recall\"]:.4f} lat={lat:.2f}s')
+"
+
+### LANGKAH 7 — Lapor ke Cascade, isi bab4_hasil_pembahasan.md
+
+## KALAU MASIH ERROR DI GEMINI 1.5 FLASH
+
+Fallback ke Groq judge (kuota fresh besok):
+    --judge-provider groq --judge-model llama-3.3-70b-versatile
+
+Atau coba model lain Gemini: gemini-2.0-flash-exp (no thinking).
+
+## CATATAN PENTING
+
+- JANGAN paste API key ke chat AI lagi (Gemini & OpenAI key kemarin ke-revoke
+  karena ke-leak di chat). Update di .env langsung lewat IDE.
+- Vector store sudah baseline. JANGAN ingest ulang kecuali untuk Tabel 4.6 grid
+  (script run_chunk_topk_grid.py handle re-ingest otomatis).
+- File `app/providers.py` sudah ada patch max_output_tokens=32768 + _GeminiLLMPatched
+  workaround. Jangan diubah.

@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Asisten Akademik ITATS · RAG Chatbot</title>
+    <meta name="description" content="Chatbot akademik berbasis RAG (Retrieval-Augmented Generation)" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+
+    <!-- Tailwind CDN (mode JIT) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui"] },
+            colors: {
+              brand: {
+                50: "#eef2ff",
+                500: "#6366f1",
+                600: "#4f46e5",
+                700: "#4338ca",
+              },
+            },
+            keyframes: {
+              fadeUp: {
+                "0%": { opacity: 0, transform: "translateY(8px)" },
+                "100%": { opacity: 1, transform: "translateY(0)" },
+              },
+              blob: {
+                "0%, 100%": { transform: "translate(0,0) scale(1)" },
+                "33%": { transform: "translate(30px,-50px) scale(1.1)" },
+                "66%": { transform: "translate(-20px,20px) scale(.9)" },
+              },
+              dot: {
+                "0%, 80%, 100%": { transform: "scale(0)" },
+                "40%": { transform: "scale(1)" },
+              },
+            },
+            animation: {
+              fadeUp: "fadeUp .35s ease-out both",
+              blob: "blob 12s ease-in-out infinite",
+              dot: "dot 1.4s infinite ease-in-out both",
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Inter font -->
+    <link rel="preconnect" href="https://rsms.me/" />
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+
+    <!-- Marked (markdown -> HTML) untuk render jawaban LLM -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- DOMPurify untuk sanitasi HTML -->
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+
+    <style>
+      html { font-family: "Inter", ui-sans-serif, system-ui; }
+      .glass {
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      /* Markdown styling untuk bubble assistant */
+      .md p { margin: 0 0 .65rem; }
+      .md p:last-child { margin-bottom: 0; }
+      .md ul, .md ol { padding-left: 1.25rem; margin: .35rem 0 .75rem; }
+      .md ul { list-style: disc; }
+      .md ol { list-style: decimal; }
+      .md li { margin: .15rem 0; }
+      .md code {
+        background: rgba(99, 102, 241, .15);
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: .9em;
+      }
+      .md pre {
+        background: rgba(15, 23, 42, .8);
+        border: 1px solid rgba(255,255,255,.06);
+        padding: .75rem 1rem;
+        border-radius: 10px;
+        overflow-x: auto;
+        margin: .5rem 0;
+      }
+      .md pre code { background: transparent; padding: 0; }
+      .md a { color: #a5b4fc; text-decoration: underline; }
+      .md strong { color: #fff; font-weight: 600; }
+
+      /* Custom scrollbar */
+      ::-webkit-scrollbar { width: 10px; height: 10px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, .08);
+        border-radius: 8px;
+      }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .16); }
+    </style>
+  </head>
+
+  <body class="min-h-screen bg-slate-950 text-slate-100 selection:bg-brand-500/30">
+    <!-- Background blobs -->
+    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div class="absolute -top-32 -left-24 h-[28rem] w-[28rem] rounded-full bg-brand-600/30 blur-3xl animate-blob"></div>
+      <div class="absolute top-1/3 -right-32 h-[26rem] w-[26rem] rounded-full bg-fuchsia-500/20 blur-3xl animate-blob" style="animation-delay: -4s"></div>
+      <div class="absolute -bottom-24 left-1/3 h-[22rem] w-[22rem] rounded-full bg-cyan-500/20 blur-3xl animate-blob" style="animation-delay: -8s"></div>
+    </div>
+
+    <div class="mx-auto flex min-h-screen max-w-7xl flex-col gap-4 p-4 lg:flex-row lg:gap-6 lg:p-6">
+      <!-- Sidebar -->
+      <aside class="glass flex w-full flex-col gap-5 rounded-2xl p-5 lg:w-80 lg:flex-shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-fuchsia-500 text-2xl shadow-lg shadow-brand-500/20">🎓</div>
+          <div>
+            <h1 class="text-lg font-semibold leading-tight">Asisten Akademik AI</h1>
+            <p class="text-xs text-slate-400">Powered by RAG</p>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Konfigurasi Aktif</h2>
+          <div id="info-card" class="space-y-1.5 rounded-xl bg-slate-900/50 p-3 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-400">LLM</span>
+              <span class="font-mono text-xs text-slate-100" id="info-llm">memuat…</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-400">Embedding</span>
+              <span class="font-mono text-xs text-slate-100" id="info-embed">memuat…</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-400">Top-K</span>
+              <span class="font-mono text-xs text-slate-100" id="info-topk">—</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-400">Collection</span>
+              <span class="font-mono text-xs text-slate-100" id="info-coll">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Cara Pakai</h2>
+          <ol class="list-decimal space-y-1 pl-5 text-xs text-slate-300">
+            <li>Letakkan PDF/DOCX/TXT di <code class="rounded bg-slate-800 px-1">data/raw/</code>.</li>
+            <li>Jalankan <code class="rounded bg-slate-800 px-1">python -m app.ingest --reset</code>.</li>
+            <li>Mulai bertanya di sebelah kanan.</li>
+          </ol>
+        </div>
+
+        <div class="space-y-2">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Contoh Pertanyaan</h2>
+          <div class="flex flex-col gap-2">
+            <button class="example-btn rounded-lg border border-white/5 bg-white/5 px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-white/10">Bagaimana prosedur pendaftaran mahasiswa baru program sarjana?</button>
+            <button class="example-btn rounded-lg border border-white/5 bg-white/5 px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-white/10">Apa saja syarat pendaftaran maba program pascasarjana?</button>
+            <button class="example-btn rounded-lg border border-white/5 bg-white/5 px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-white/10">Apa itu RPL dan bagaimana prosedur pengajuannya?</button>
+            <button class="example-btn rounded-lg border border-white/5 bg-white/5 px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-white/10">Bagaimana cara pindah jalur pendaftaran atau ganti NPM?</button>
+          </div>
+        </div>
+
+        <button id="btn-clear"
+                class="mt-auto inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-200 transition hover:bg-white/10">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg>
+          Bersihkan Chat
+        </button>
+      </aside>
+
+      <!-- Main chat -->
+      <main class="glass flex min-h-[80vh] flex-1 flex-col overflow-hidden rounded-2xl">
+        <!-- Header -->
+        <header class="flex items-center justify-between border-b border-white/5 px-6 py-4">
+          <div>
+            <h2 class="text-base font-semibold">Tanya jawab dokumen akademik</h2>
+            <p class="text-xs text-slate-400">Chatbot menjawab hanya berdasarkan dokumen yang sudah diingest.</p>
+          </div>
+          <span class="hidden items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-xs text-emerald-300 sm:inline-flex">
+            <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-400"></span>
+            Online
+          </span>
+        </header>
+
+        <!-- Messages -->
+        <section id="chat" class="flex-1 space-y-5 overflow-y-auto px-4 py-6 sm:px-6"></section>
+
+        <!-- Composer -->
+        <footer class="border-t border-white/5 bg-slate-950/30 p-3 sm:p-4">
+          <form id="form" class="flex items-end gap-2 rounded-2xl bg-white/5 p-2 ring-1 ring-white/10 focus-within:ring-brand-500/60">
+            <textarea
+              id="input"
+              rows="1"
+              placeholder="Tulis pertanyaan tentang pendaftaran MABA, RPL, atau pindah jalur… (Enter kirim, Shift+Enter baris baru)"
+              class="max-h-40 flex-1 resize-none border-0 bg-transparent px-3 py-2 text-sm text-slate-100 placeholder-slate-500 outline-none focus:ring-0"
+            ></textarea>
+            <button
+              id="btn-send"
+              type="submit"
+              class="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-fuchsia-500 text-white shadow-lg shadow-brand-500/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+              title="Kirim"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
+            </button>
+          </form>
+          <p class="mt-2 text-center text-[11px] text-slate-500">Jawaban dapat keliru. Selalu verifikasi dengan dokumen resmi.</p>
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      // ============ State ============
+      const state = {
+        messages: [], // {role, content, sources?}
+        loading: false,
+      };
+
+      const $ = (sel) => document.querySelector(sel);
+      const chatEl = $("#chat");
+      const inputEl = $("#input");
+      const formEl = $("#form");
+      const btnSend = $("#btn-send");
+
+      marked.setOptions({ breaks: true, gfm: true });
+
+      // ============ Helpers ============
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      }
+
+      function renderMarkdown(text) {
+        const html = marked.parse(text || "");
+        return DOMPurify.sanitize(html);
+      }
+
+      function autoresize() {
+        inputEl.style.height = "auto";
+        inputEl.style.height = Math.min(inputEl.scrollHeight, 160) + "px";
+      }
+
+      function scrollToBottom() {
+        requestAnimationFrame(() => chatEl.scrollTo({ top: chatEl.scrollHeight, behavior: "smooth" }));
+      }
+
+      function showWelcome() {
+        chatEl.innerHTML = `
+          <div class="mx-auto max-w-2xl rounded-2xl border border-white/5 bg-white/5 p-6 text-center animate-fadeUp">
+            <div class="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-fuchsia-500 text-3xl shadow-lg shadow-brand-500/30">🎓</div>
+            <h3 class="text-lg font-semibold">Halo! Saya asisten akademik kamu.</h3>
+            <p class="mt-1 text-sm text-slate-300">Tanyakan apa pun tentang dokumen yang sudah diingest. Saya akan menjawab dengan referensi sumbernya.</p>
+          </div>
+        `;
+      }
+
+      // ============ Message rendering ============
+      function bubbleUser(content) {
+        return `
+          <div class="flex justify-end animate-fadeUp">
+            <div class="max-w-[85%] rounded-2xl rounded-br-md bg-gradient-to-br from-brand-600 to-brand-700 px-4 py-2.5 text-sm text-white shadow-lg shadow-brand-700/20">
+              ${escapeHtml(content).replace(/\n/g, "<br/>")}
+            </div>
+          </div>`;
+      }
+
+      function bubbleAssistant({ content, sources, loading = false }) {
+        const id = "msg-" + Math.random().toString(36).slice(2);
+        const body = loading
+          ? `<div class="flex items-center gap-1 py-1">
+               <span class="h-2 w-2 rounded-full bg-slate-400 animate-dot"></span>
+               <span class="h-2 w-2 rounded-full bg-slate-400 animate-dot" style="animation-delay:.16s"></span>
+               <span class="h-2 w-2 rounded-full bg-slate-400 animate-dot" style="animation-delay:.32s"></span>
+             </div>`
+          : `<div class="md text-[14.5px] leading-relaxed">${renderMarkdown(content)}</div>` + sourcesBlock(sources);
+
+        return `
+          <div id="${id}" class="flex items-start gap-3 animate-fadeUp">
+            <div class="grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-fuchsia-500 text-lg shadow-lg shadow-brand-500/20">🤖</div>
+            <div class="max-w-[85%] flex-1 rounded-2xl rounded-tl-md border border-white/5 bg-slate-900/50 px-4 py-3 text-slate-100 shadow-sm">
+              ${body}
+            </div>
+          </div>`;
+      }
+
+      function sourcesBlock(sources) {
+        if (!sources || sources.length === 0) return "";
+        const items = sources.map((s, i) => {
+          const page = Number.isInteger(s.page) ? ` <span class="text-slate-400">(hal. ${s.page + 1})</span>` : "";
+          return `
+            <li class="rounded-lg border border-white/5 bg-slate-950/40 p-2 text-xs">
+              <div class="font-medium text-slate-200">${i + 1}. ${escapeHtml(s.source)}${page}</div>
+              <div class="mt-0.5 text-slate-400">${escapeHtml(s.snippet || "")}</div>
+            </li>`;
+        }).join("");
+        return `
+          <details class="mt-3 group">
+            <summary class="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              📚 Sumber (${sources.length})
+            </summary>
+            <ul class="mt-2 space-y-1.5">${items}</ul>
+          </details>`;
+      }
+
+      function rerender() {
+        if (state.messages.length === 0 && !state.loading) {
+          showWelcome();
+          return;
+        }
+        const html = state.messages.map((m) => {
+          if (m.role === "user") return bubbleUser(m.content);
+          return bubbleAssistant({ content: m.content, sources: m.sources });
+        }).join("");
+        const tail = state.loading ? bubbleAssistant({ loading: true, content: "" }) : "";
+        chatEl.innerHTML = html + tail;
+        scrollToBottom();
+      }
+
+      // ============ Network ============
+      async function fetchInfo() {
+        try {
+          const r = await fetch("/api/info");
+          if (!r.ok) throw new Error(r.status);
+          const j = await r.json();
+          $("#info-llm").textContent = `${j.llm_provider} · ${j.llm_model}`;
+          $("#info-embed").textContent = `${j.embedding_provider} · ${(j.embedding_model || "").replace(/^models\//, "")}`;
+          $("#info-topk").textContent = j.top_k;
+          $("#info-coll").textContent = j.collection;
+        } catch (e) {
+          $("#info-llm").textContent = "(error)";
+          $("#info-embed").textContent = "(error)";
+        }
+      }
+
+      async function sendMessage(question) {
+        const q = (question || "").trim();
+        if (!q || state.loading) return;
+
+        state.messages.push({ role: "user", content: q });
+        state.loading = true;
+        rerender();
+
+        try {
+          const history = state.messages.slice(0, -1).map(({ role, content }) => ({ role, content }));
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: q, history }),
+          });
+          if (!res.ok) {
+            let msg = `HTTP ${res.status}`;
+            try {
+              const j = await res.json();
+              if (j.detail) msg = j.detail;
+            } catch {}
+            throw new Error(msg);
+          }
+          const data = await res.json();
+          state.messages.push({ role: "assistant", content: data.answer, sources: data.sources || [] });
+        } catch (e) {
+          state.messages.push({
+            role: "assistant",
+            content: `⚠️ **Terjadi kesalahan:** ${e.message || e}`,
+            sources: [],
+          });
+        } finally {
+          state.loading = false;
+          rerender();
+        }
+      }
+
+      // ============ Events ============
+      formEl.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = inputEl.value;
+        inputEl.value = "";
+        autoresize();
+        sendMessage(q);
+      });
+
+      inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          formEl.requestSubmit();
+        }
+      });
+
+      inputEl.addEventListener("input", autoresize);
+
+      document.querySelectorAll(".example-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          inputEl.value = btn.textContent.trim();
+          autoresize();
+          inputEl.focus();
+        });
+      });
+
+      $("#btn-clear").addEventListener("click", () => {
+        state.messages = [];
+        rerender();
+      });
+
+      // ============ Init ============
+      fetchInfo();
+      showWelcome();
+      autoresize();
+      inputEl.focus();
+    </script>
+  </body>
+</html>

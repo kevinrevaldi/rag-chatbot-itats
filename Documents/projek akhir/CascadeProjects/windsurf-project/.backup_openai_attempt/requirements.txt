@@ -1,0 +1,32 @@
+# Core RAG stack
+langchain==0.3.7
+langchain-community==0.3.7
+langchain-openai==0.2.10
+langchain-groq==0.2.1
+langchain-chroma==0.1.4
+langchain-text-splitters==0.3.2
+
+# Vector DB
+chromadb==0.5.20
+
+# Document loaders
+pypdf==5.1.0
+docx2txt==0.8
+
+# LLM SDKs
+openai==1.57.0
+groq==0.13.0
+
+# API & UI
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+streamlit==1.40.1   # opsional, UI alternatif sederhana
+
+# Utils
+python-dotenv==1.0.1
+tqdm==4.66.6
+
+# Evaluation (RAGAS)
+ragas==0.2.6
+datasets==3.1.0
+pandas==2.2.3

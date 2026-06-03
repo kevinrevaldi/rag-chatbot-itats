@@ -1,0 +1,9 @@
+$ .venv/bin/python -m app.ingest --reset
+
+[INFO] Menghapus index lama: data/vector_store
+[INFO] Memuat dokumen dari: data/raw
+[INFO] 26 halaman/bagian dokumen dimuat.
+[INFO] Dipotong menjadi 68 chunk.
+[INFO] Embedding provider: gemini (models/gemini-embedding-001)
+Mengindeks: 100%|████████████████████████| 2/2 [00:04<00:00,  2.32s/batch]
+[OK] Index disimpan di: data/vector_store
